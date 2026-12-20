@@ -13,8 +13,8 @@ on this repository (private vulnerability reporting), or email
 Say which version, command and source you used, what an attacker controls
 (a metric name, a label value, a report or budget file, a backend's
 response, a pull request), and what they gain. A reproduction helps most.
-You will get an answer within a week; a fix and an advisory follow once the
-problem is confirmed.
+You will get an answer as early as possible, within a week at the latest; a
+fix and an advisory follow once the problem is confirmed.
 
 ## What is in scope
 
