@@ -1117,7 +1117,7 @@ has an `allowed` list there, so a label added to one of them violates
 
 Two composite actions in this repository wrap the binary. Both are used at
 a release tag. v0.2.0 is the first release that contains them and `check`;
-the examples use the latest, `@v0.2.3`.
+the examples use the latest, `@v0.2.4`.
 
 - **`alexremn/cardinalityd/setup`** installs a released binary, verified
   against the release's checksums, and puts it on `PATH`, so that later
@@ -1171,9 +1171,8 @@ permission of their own.
    that the version looks like `vX.Y.Z` or a pre-release such as
    `vX.Y.Z-rc.1`, the tags the release workflow publishes, and the
    repository like `owner/name`, and that the runner is Linux or macOS on
-   X64 or ARM64, with `gh` and `sha256sum` (Linux) or `shasum` (macOS) on
-   `PATH`, as GitHub's hosted runners have them. It
-   downloads `cardinalityd_X.Y.Z_<os>_<arch>.tar.gz` and `checksums.txt`
+   X64 or ARM64. It needs `gh` and `sha256sum` (Linux) or `shasum` (macOS)
+   on `PATH`, as GitHub's hosted runners have them. It downloads `cardinalityd_X.Y.Z_<os>_<arch>.tar.gz` and `checksums.txt`
    from that release with `gh release download` into a fresh directory,
    requires `checksums.txt` to list the archive's name exactly once (the
    name is compared as a string, so a line for a longer name cannot match),
@@ -1205,7 +1204,8 @@ permission of their own.
    message such as `error: the budget is violated: …` appears there once;
    the stderr of the other two is shown only when their exit code differs
    from the first.
-3. **Comment** (only with `comment: 'true'`). `action/comment.sh`, below.
+3. **Comment** (only with `comment: 'true'`; also after a failed install
+   or check, but not in a cancelled run). `action/comment.sh`, below.
 4. **Verdict.** Exits with the recorded exit code, so the job fails on 3
    and 4.
 
@@ -1234,7 +1234,16 @@ every run. GitHub refuses comment bodies over
 holds the marker, the verdict heading and a sentence with the address of
 the run, whose job summary has the full result. The Markdown is already
 cut at `--limit` (50 entries of each list, since the action does not
-change it).
+change it). When the install or the check failed, there is no result, and
+the comment says `## Budget check: not judged` with the address of the
+run, whose log says why, so that an earlier verdict does not stay on the
+pull request.
+
+A pull request has one such comment per account: two uses of the Action
+with `comment: 'true'` in one pull request, such as a matrix over two
+budgets, replace each other's comment, so that the last one to finish is
+shown. Set `comment: 'true'` on one of them; the job status of each stays
+its own verdict.
 
 The comment is a convenience, and the verdict does not depend on it: when
 the run is not for a pull request, or posting fails, the step writes a
@@ -1258,9 +1267,9 @@ it as the [Install section of the README](../README.md#binaries) does, for
 example on Linux:
 
 ```sh
-gh release download v0.2.3 --repo alexremn/cardinalityd --pattern 'cardinalityd_0.2.3_linux_amd64.tar.gz' --pattern checksums.txt
+gh release download v0.2.4 --repo alexremn/cardinalityd --pattern 'cardinalityd_0.2.4_linux_amd64.tar.gz' --pattern checksums.txt
 sha256sum --ignore-missing -c checksums.txt
-tar -xzf cardinalityd_0.2.3_linux_amd64.tar.gz cardinalityd
+tar -xzf cardinalityd_0.2.4_linux_amd64.tar.gz cardinalityd
 ```
 
 ### Example workflows
@@ -1292,7 +1301,7 @@ credentials.
   secret names and the path of the budget.
 
 When pinning the two actions by commit SHA rather than by tag, also set
-`version: v0.2.3` on both: their default version is the ref they are used
+`version: v0.2.4` on both: their default version is the ref they are used
 at, and a SHA is not a release tag.
 
 ### What the checks prove, and what they do not
